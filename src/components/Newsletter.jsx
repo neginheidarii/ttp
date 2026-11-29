@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { postJSON } from '../lib/api.js';
 import { isEmail } from '../lib/validate.js';
 
-export default function Newsletter({ title = 'Stories from the classroom, once a month.' }) {
+export default function Newsletter({ title = 'Stories from the classroom.' }) {
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [status, setStatus] = useState('idle');
@@ -57,7 +57,7 @@ export default function Newsletter({ title = 'Stories from the classroom, once a
               </div>
               <input className="hp" type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" value={company} onChange={(e) => setCompany(e.target.value)} />
               {error && <p className="newsletter__error" role="alert">{error}</p>}
-              <p className="newsletter__note">One email a month. Unsubscribe anytime.</p>
+              <p className="newsletter__note">Unsubscribe anytime.</p>
             </form>
           )}
         </div>

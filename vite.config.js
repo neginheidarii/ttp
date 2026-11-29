@@ -23,6 +23,7 @@ function localApi() {
         }
         let raw = '';
         for await (const chunk of req) raw += chunk;
+        req.rawBody = raw;
         try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
         res.status = (code) => { res.statusCode = code; return res; };
         res.json = (data) => { send(res.statusCode || 200, data); return res; };

@@ -47,13 +47,14 @@
 .footer__col a { font-size: 16px; color: var(--white); text-decoration: none; overflow-wrap: anywhere; }
 .footer__col a:hover { color: var(--white); text-decoration: underline; }
 .footer__social { display: flex; gap: 12px; margin-top: 8px; }
-.footer__social a { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: var(--pill); }
-.footer__base { margin-top: 64px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.18); font-size: 14px; color: var(--on-navy-soft); }
+.footer__social a { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: var(--pill); color: var(--white); }
+.footer__social a:hover { text-decoration: none; }
+.footer__base { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 64px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.18); font-size: 14px; color: var(--on-navy-soft); }
 @media (max-width: 900px) {
   .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer__logo { grid-column: 1 / -1; height: 150px; }
+  .footer__col:last-child { grid-column: 1 / -1; }
 }
-
 /* Modal */
 .modal { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: center; align-items: flex-start; padding: 64px 20px; overflow-y: auto; background: rgba(38, 43, 69, 0.62); animation: modal-fade 0.2s var(--ease); }
 .modal__panel { position: relative; width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 26px; padding: 40px 44px 36px; background: var(--white); animation: modal-lift 0.25s var(--ease); }
@@ -116,9 +117,9 @@
 }
 
 /* Learning poverty figures */
-.heads { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 56px; }
-.head { width: 44px; height: 55px; fill: var(--pale); transition: fill 0.5s var(--ease) calc(var(--i) * 140ms); }
-.heads.is-filled .head--hit { fill: var(--coral); }
+.heads { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 56px; }
+.head { width: 42px; height: 53px; fill: var(--pale); transform-origin: 50% 100%; transition: fill 0.35s var(--ease), transform 0.35s var(--ease); }
+.head.is-filled { fill: var(--coral); transform: translateY(-4px); }
 .head__eye { fill: none; stroke: var(--white); stroke-width: 2.4; stroke-linecap: round; }
 .heads + .source { margin-top: 20px; }
 @media (max-width: 640px) {

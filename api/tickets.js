@@ -1,10 +1,11 @@
-// POST /api/tickets: paid events go to Stripe Checkout; free events are registered by email.
+// POST /api/tickets: paid events go to Stripe Checkout (the ticket email is sent by
+// /api/stripe-webhook once payment succeeds); free events are registered by email here.
 // Prices always come from src/content/events.js, never from the browser.
 import { getStripe } from './_lib/stripe.js';
 import { emailReady, sendEmail } from './_lib/email.js';
 import { allowPost, readBody, siteUrl, isBot, escapeHtml, serverError } from './_lib/http.js';
 import { isEmail, clean } from '../src/lib/validate.js';
-import { formatDate, formatTime } from '../src/lib/format.js';
+import { ticketEmail, ticketWhen } from './_lib/ticketEmail.js';
 import { site } from '../src/content/site.js';
 import { findEvent, isUpcoming } from '../src/content/events.js';
 
@@ -35,7 +36,7 @@ export default async function handler(req, res) {
 
   const count = chosen.reduce((sum, c) => sum + c.q, 0);
   const summary = chosen.map((c) => `${c.q} x ${c.tier.name}`).join(', ');
-  const when = `${formatDate(event.date)} at ${formatTime(event.date)}`;
+  const when = ticketWhen(event);
 
   if (event.free) {
     if (!emailReady()) return res.status(200).json({ demo: true });
@@ -52,14 +53,8 @@ export default async function handler(req, res) {
       return serverError(res, err, "We couldn't complete your registration. Please try again.");
     }
     try {
-      await sendEmail({
-        to: email,
-        subject: `You're registered: ${event.title}`,
-        html: `<p>Hi ${escapeHtml(name)},</p>
-          <p>You're registered for <strong>${escapeHtml(event.title)}</strong> on ${escapeHtml(when)}, at ${escapeHtml(event.venue)}, ${escapeHtml(event.city)}.
-          We've saved ${count} ${count === 1 ? 'spot' : 'spots'} for you.</p>
-          <p>See you there,<br>${escapeHtml(site.name)}</p>`
-      });
+      const ticket = ticketEmail({ event, name, summary: `${count} ${count === 1 ? 'spot' : 'spots'} reserved`, origin: siteUrl(req) });
+      await sendEmail({ to: email, ...ticket });
     } catch (err) {
       console.error('Confirmation email failed', err); // The team still has the registration.
     }
@@ -71,7 +66,7 @@ export default async function handler(req, res) {
 
   try {
     const origin = siteUrl(req);
-    const metadata = { event_id: event.id, event_title: event.title, attendee_name: name, tickets: summary };
+    const metadata = { event_id: event.id, event_title: event.title, attendee_name: name, tickets: summary, ticket_count: String(count) };
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       customer_email: email,
@@ -80,12 +75,12 @@ export default async function handler(req, res) {
         price_data: {
           currency: site.currency,
           unit_amount: tier.priceCents,
-          product_data: { name: `${event.title}: ${tier.name}`, description: when }
+          product_data: { name: `${event.title}: ${tier.name}`, description: when, ...(origin.startsWith('https://') && event.image ? { images: [`${origin}${event.image}`] } : {}) }
         }
       })),
       metadata,
       payment_intent_data: { metadata },
-      success_url: `${origin}/thank-you?type=tickets&event=${encodeURIComponent(event.id)}`,
+      success_url: `${origin}/thank-you?type=tickets&event=${encodeURIComponent(event.id)}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/events?canceled=1`
     });
     return res.status(200).json({ url: session.url });

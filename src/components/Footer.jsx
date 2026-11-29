@@ -18,7 +18,7 @@ export default function Footer() {
             <h2>Explore</h2>
             <Link to="/">Our story</Link>
             <Link to="/events">Events</Link>
-            <Link to="/projects">Projects</Link>
+            <Link to="/impact">Impact</Link>
           </div>
           <div className="footer__col">
             <h2>Get involved</h2>
@@ -34,7 +34,7 @@ export default function Footer() {
             </a>
           </div>
           <div className="footer__col">
-            <h2>Contact</h2>
+            <h2>Contact us</h2>
             <a href={`mailto:${site.email}`}>{site.email}</a>
             <div className="footer__social">
               <a

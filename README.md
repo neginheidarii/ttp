@@ -28,7 +28,7 @@ at a time; each feature switches to live as soon as its keys are present.
 
 | Feature | Service | Keys |
 | --- | --- | --- |
-| Donations, ticket sales | Stripe | `STRIPE_SECRET_KEY` |
+| Donations, ticket sales | Stripe | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (ticket emails) |
 | Newsletter sign-up | Mailchimp | `MAILCHIMP_API_KEY`, `MAILCHIMP_SERVER_PREFIX`, `MAILCHIMP_AUDIENCE_ID` |
 | Volunteer applications, free event registration | Resend | `RESEND_API_KEY`, `FROM_EMAIL`, `TEAM_INBOX` |
 
@@ -43,7 +43,10 @@ into chat tools, tickets or documents.
 2. Copy the secret key (starts with `sk_test_`) from Developers > API keys into `STRIPE_SECRET_KEY`.
 3. Try a donation with the test card 4242 4242 4242 4242, any future date and any CVC.
 4. Under Settings > Customer emails, turn on receipts for successful payments.
-5. When you're ready to go live, swap in the live key (`sk_live_`).
+5. Under Developers > Webhooks, add an endpoint `https://<your-domain>/api/stripe-webhook` listening to
+   `checkout.session.completed`, and copy its signing secret into `STRIPE_WEBHOOK_SECRET`. This sends
+   each ticket buyer their ticket email with calendar buttons and an .ics invite (needs Resend too).
+6. When you're ready to go live, swap in the live key (`sk_live_`) and create the same webhook in live mode.
 
 Monthly donations become Stripe subscriptions, so donors can be managed in the Stripe dashboard.
 Ticket purchases appear under Payments, labelled with the event and tier; export them for your guest list.
@@ -83,9 +86,9 @@ Everything the site says lives in `src/content`, so most updates don't touch any
 | File | What it controls |
 | --- | --- |
 | `site.js` | Contact email, charity number, currency, social links, donation amounts |
-| `impact.js` | The four figures under the home page hero |
 | `partners.js` | Partner NGOs, the featured partner, and the donation form's "Where should it go?" list |
-| `events.js` | Events, dates, venues and ticket prices (in cents). Past events move down automatically |
+| `events.js` | Events, dates, venues and ticket prices (in cents). Past events drop off automatically |
+| `history.js` | The Events page timeline and past-event stories |
 | `projects.js` | Projects and their map pins (latitude and longitude) |
 | `posts.js` | Blog posts |
 
@@ -117,7 +120,6 @@ src/styles/          Brand tokens, base styles, components, pages
 
 ## Good next steps
 
-- A Stripe webhook (`checkout.session.completed`) to email tickets, keep a guest list or send custom thank-you emails.
 - A headless CMS (for example Sanity or Contentful) if non-developers will edit events and posts often.
 - Analytics, and a cookie notice if your analytics tool needs one.
 # ttp

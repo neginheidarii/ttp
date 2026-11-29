@@ -4,7 +4,6 @@ import ChapterMark from "../components/ChapterMark.jsx";
 import HeadsRow from "../components/HeadsRow.jsx";
 import LoopVideo from "../components/LoopVideo.jsx";
 import Newsletter from "../components/Newsletter.jsx";
-import { impact } from "../content/impact.js";
 import { site } from "../content/site.js";
 import { useDocumentTitle, useInView } from "../lib/hooks.js";
 
@@ -39,6 +38,28 @@ const STEPS = [
   },
 ];
 
+// Home chapters III (partners) and IV (Learn. Meet. Give.) are hidden until their content is ready.
+const SHOW_LATER_CHAPTERS = false;
+
+const PURPOSE = [
+  {
+    title: "Our mission",
+    teaser: "Every child's right to free, quality education.",
+    body: [
+      "We advocate for every child's right to free and qualified education by dismantling barriers in under-served communities, from poverty and child labour to lack of resources and systemic exclusion.",
+      "Through community engagement and collaboration, we build platforms that rally support for education as a fundamental right, so every child can reach their full potential.",
+    ],
+  },
+  {
+    title: "Goals and objectives",
+    teaser: "Raise support and funds for initiatives that work.",
+    body: [
+      "We gather support and raise funds for initiatives making a tangible difference in education, so they can keep empowering children and communities under strain.",
+      "Our initial focus has been Arfak NGO in Tehran, a front-runner in educational advocacy serving children in some of the most challenging socio-economic conditions.",
+    ],
+  },
+];
+
 function Beat({ beat }) {
   const [ref, active] = useInView({
     rootMargin: "-35% 0px -35% 0px",
@@ -50,8 +71,8 @@ function Beat({ beat }) {
       <h3 className="beat__title">{beat.title}</h3>
       <p>{beat.text}</p>
       {beat.link && (
-        <Link to="/projects" className="text-link text-link--light">
-          Explore our projects
+        <Link to="/impact" className="text-link text-link--light">
+          See our impact
         </Link>
       )}
     </div>
@@ -61,6 +82,7 @@ function Beat({ beat }) {
 export default function Home() {
   useDocumentTitle();
   const { openDonate } = useDonate();
+  const [storyRef, storyIn] = useInView({ threshold: 0.2 });
 
   return (
     <>
@@ -94,54 +116,63 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="impact-strip" aria-label="Our impact so far">
-        <div className="container impact-strip__grid">
-          {impact.map((item) => (
-            <div key={item.label} className="impact-strip__item">
-              <span className="impact-strip__value">{item.value}</span>
-              <span className="impact-strip__label">{item.label}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
       <section
         id="story"
-        className="section section--mist"
+        className="section section--mist story-section"
         aria-labelledby="story-title"
       >
-        <div className="container">
-          <h2 id="story-title" className="display-3 section-title">
-            Our story
-          </h2>
-          <p className="lede">
-            The TEACH Project Foundation is a Toronto-based, federally
-            incorporated Canadian nonprofit founded in 2023. We are a group of
-            young people who believe education should be equitable, empowering
-            and accessible to every child.
-          </p>
-          <p className="lede">
-            We share the stories and projects of local NGOs working in
-            communities facing barriers to education, and use art and immersive
-            experiences to reflect those challenges. With supporters and
-            partners, we connect grassroots initiatives to the resources they
-            need to empower their communities.
-          </p>
-          <p className="lede">
-            We do not apply one fixed solution. The TEACH Project acts as a
-            connector and catalyst, mobilizing global networks and creating
-            cultural experiences that turn awareness into action.
-          </p>
-          <p className="lede">
-            Our mission is to expand equitable access to empowering learning
-            opportunities so children can develop their potential and shape
-            their future. Our vision is a world where every child can learn,
-            grow and thrive.
-          </p>
-          <p className="lede">
-            Since 2023, we have featured 3 partner NGOs, raised $91K for partner
-            NGOs, and grown a community of 30+ volunteers.
-          </p>
+        <div
+          ref={storyRef}
+          className={`container story${storyIn ? " is-in" : ""}`}
+        >
+          <div className="story__copy">
+            <span className="story__kicker">Who we are</span>
+            <h2 id="story-title" className="display-2">
+              Our story
+            </h2>
+            <p className="story__lead">
+              A Toronto nonprofit of young people sharing the stories of local
+              NGOs, and connecting them to the <em>support they need</em>.
+            </p>
+            <div className="story__list">
+              {PURPOSE.map((item, i) => (
+                <details key={item.title} className="story__item">
+                  <summary>
+                    <span className="story__num">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="story__head">
+                      <span className="story__title">{item.title}</span>
+                      <span className="story__teaser">{item.teaser}</span>
+                    </span>
+                  </summary>
+                  <div className="story__body">
+                    {item.body.map((text) => (
+                      <p key={text}>{text}</p>
+                    ))}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+          <figure className="story__collage">
+            <img
+              className="story__main"
+              src="/media/girl-pink.jpg"
+              alt="A girl in a pink headscarf smiling, seen through the frame of a reed hut"
+              loading="lazy"
+            />
+            <img
+              className="story__inset"
+              src="/media/tree-gathering.jpg"
+              alt="Students lined up beneath a large tree with their teachers"
+              loading="lazy"
+            />
+            <figcaption className="story__badge">
+              <strong>2023</strong>
+              <span>Founded in Toronto</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -224,59 +255,66 @@ export default function Home() {
         </div>
       </section>
 
-      <section
-        id="partners"
-        className="section partners"
-        aria-labelledby="partners-title"
-      >
-        <div className="container">
-          <div className="partners__head">
-            <div>
-              <ChapterMark numeral="III">How we choose partners</ChapterMark>
-              <h2 id="partners-title" className="display-3">
-                Local organisations, carefully vetted.
-              </h2>
+      {SHOW_LATER_CHAPTERS && (
+        <>
+          <section
+            id="partners"
+            className="section partners"
+            aria-labelledby="partners-title"
+          >
+            <div className="container">
+              <div className="partners__head">
+                <div>
+                  <ChapterMark numeral="III">
+                    How we choose partners
+                  </ChapterMark>
+                  <h2 id="partners-title" className="display-3">
+                    Local organisations, carefully vetted.
+                  </h2>
+                </div>
+                <div className="partners__intro">
+                  <p className="lede">
+                    We seek out NGOs already working to end learning poverty.
+                    Each one goes through our vetting process before we tell its
+                    story across our platform: film, social media, events and
+                    this site.
+                  </p>
+                  <Link to="/donate#faq" className="text-link">
+                    How we choose partners
+                  </Link>
+                </div>
+              </div>
             </div>
-            <div className="partners__intro">
-              <p className="lede">
-                We seek out NGOs already working to end learning poverty. Each
-                one goes through our vetting process before we tell its story
-                across our platform: film, social media, events and this site.
-              </p>
-              <Link to="/donate#faq" className="text-link">
-                How we choose partners
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <section
-        id="impact"
-        className="section section--mist"
-        aria-labelledby="impact-title"
-      >
-        <div className="container">
-          <ChapterMark numeral="IV" tone="mist">
-            The real impact
-          </ChapterMark>
-          <h2 id="impact-title" className="display-2">
-            Learn. Meet. Give.
-          </h2>
-          <p className="lede">
-            Our platform turns awareness into action. Here's how it works.
-          </p>
-          <ol className="steps">
-            {STEPS.map((s, i) => (
-              <li key={s.title}>
-                <span className="steps__num">Step {i + 1}</span>
-                <h3 className="steps__title">{s.title}</h3>
-                <p>{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+          <section
+            id="impact"
+            className="section section--mist"
+            aria-labelledby="impact-title"
+          >
+            <div className="container">
+              <ChapterMark numeral="IV" tone="mist">
+                The real impact
+              </ChapterMark>
+              <h2 id="impact-title" className="display-2">
+                Learn. Meet. Give.
+              </h2>
+              <p className="lede">
+                Our platform turns awareness into action. Here's how it works.
+              </p>
+              <ol className="steps">
+                {STEPS.map((s, i) => (
+                  <li key={s.title}>
+                    <span className="steps__num">Step {i + 1}</span>
+                    <h3 className="steps__title">{s.title}</h3>
+                    <p>{s.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        </>
+      )}
 
       <Newsletter />
     </>

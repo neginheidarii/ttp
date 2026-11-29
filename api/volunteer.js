@@ -4,6 +4,7 @@ import { emailReady, sendEmail } from './_lib/email.js';
 import { mailchimpReady, upsertMember } from './_lib/mailchimp.js';
 import { allowPost, readBody, isBot, escapeHtml, serverError } from './_lib/http.js';
 import { isEmail, clean } from '../src/lib/validate.js';
+import { site } from '../src/content/site.js';
 
 const list = (value, max = 12) =>
   Array.isArray(value) ? value.slice(0, max).map((v) => clean(v, 60)).filter(Boolean) : [];
@@ -20,7 +21,6 @@ export default async function handler(req, res) {
   if (!isEmail(email)) return res.status(400).json({ error: 'Enter an email address like name@example.com.' });
   if (!services.length) return res.status(400).json({ error: "Choose at least one way you'd like to help." });
 
-  const phone = clean(body.phone, 40);
   const city = clean(body.city, 80);
   const times = list(body.times, 6);
   const commitment = clean(body.commitment, 60);
@@ -32,7 +32,6 @@ export default async function handler(req, res) {
   const rows = [
     ['Name', name],
     ['Email', email],
-    ['Phone', phone || 'Not given'],
     ['City', city || 'Not given'],
     ['Wants to help with', services.join(', ')],
     ['Available', times.join(', ') || 'Not given'],
@@ -48,7 +47,7 @@ export default async function handler(req, res) {
   try {
     await sendEmail({ to: process.env.TEAM_INBOX, replyTo: email, subject: `Volunteer application: ${name}`, html });
   } catch (err) {
-    return serverError(res, err, "We couldn't send your application. Please try again, or email us directly.");
+    return serverError(res, err, `We couldn't send your application. Please try again, or email ${site.email}.`);
   }
 
   if (optIn && mailchimpReady()) {

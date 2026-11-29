@@ -7,7 +7,7 @@ const FOCUSABLE =
 
 // Accessible dialog: traps focus, closes on Escape or backdrop click,
 // locks page scroll and returns focus to whatever opened it.
-export default function Modal({ open, onClose, labelledBy, children }) {
+export default function Modal({ open, onClose, labelledBy, className = '', children }) {
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function Modal({ open, onClose, labelledBy, children }) {
 
   return createPortal(
     <div className="modal" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal__panel" role="dialog" aria-modal="true" aria-labelledby={labelledBy} ref={panelRef} tabIndex={-1}>
+      <div className={`modal__panel ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby={labelledBy} ref={panelRef} tabIndex={-1}>
         <button type="button" className="modal__close" data-close aria-label="Close" onClick={onClose}>
           <CloseIcon />
         </button>

@@ -131,7 +131,7 @@ export default function Donate() {
               <h3 className="way__title">Sponsor</h3>
               <p>
                 Businesses can sponsor an event or project and help us reach
-                more people.
+                more people. Email {site.email}.
               </p>
               <span className="way__cta">Get in touch</span>
             </a>

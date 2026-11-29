@@ -3,8 +3,8 @@
 export const partners = [
   {
     id: 'partner-one',
-    name: '[Partner NGO one]',
-    region: '[Region, Country]',
+    name: 'Arfak NGO',
+    region: 'Tehran, Iran',
     founded: '[Year]',
     schools: '[00]',
     children: '[0,000]',

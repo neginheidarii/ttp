@@ -14,8 +14,8 @@ export default function NotFound({ message = "We couldn't find that page." }) {
           <Link to="/" className="btn btn--navy btn--lg">
             Go to the home page
           </Link>
-          <Link to="/projects" className="text-link">
-            Explore our projects
+          <Link to="/impact" className="text-link">
+            See our impact
           </Link>
         </div>
       </div>

@@ -3,7 +3,8 @@ export function emailReady() {
   return Boolean(process.env.RESEND_API_KEY && process.env.FROM_EMAIL && process.env.TEAM_INBOX);
 }
 
-export async function sendEmail({ to, subject, html, replyTo }) {
+// attachments: [{ filename, content (string), contentType }]
+export async function sendEmail({ to, subject, html, replyTo, attachments }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -15,7 +16,16 @@ export async function sendEmail({ to, subject, html, replyTo }) {
       to: Array.isArray(to) ? to : [to],
       subject,
       html,
-      ...(replyTo ? { reply_to: replyTo } : {})
+      ...(replyTo ? { reply_to: replyTo } : {}),
+      ...(attachments?.length
+        ? {
+            attachments: attachments.map((a) => ({
+              filename: a.filename,
+              content: Buffer.from(a.content).toString('base64'),
+              ...(a.contentType ? { content_type: a.contentType } : {})
+            }))
+          }
+        : {})
     })
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);

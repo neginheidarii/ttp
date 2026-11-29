@@ -6,7 +6,7 @@ import { CloseIcon, MenuIcon } from "./Icons.jsx";
 const LINKS = [
   { to: "/", label: "Our story" },
   { to: "/events", label: "Events" },
-  { to: "/projects", label: "Projects" },
+  { to: "/impact", label: "Impact" },
   { to: "/volunteer", label: "Volunteer" },
 ];
 

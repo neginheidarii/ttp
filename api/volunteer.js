@@ -7,7 +7,12 @@ import { isEmail, clean } from '../src/lib/validate.js';
 import { site } from '../src/content/site.js';
 
 const list = (value, max = 12) =>
-  Array.isArray(value) ? value.slice(0, max).map((v) => clean(v, 60)).filter(Boolean) : [];
+  Array.isArray(value)
+    ? value
+        .slice(0, max)
+        .map((v) => clean(v, 60))
+        .filter(Boolean)
+    : [];
 
 export default async function handler(req, res) {
   if (!allowPost(req, res)) return;
@@ -36,7 +41,7 @@ export default async function handler(req, res) {
     ['Wants to help with', services.join(', ')],
     ['Available', times.join(', ') || 'Not given'],
     ['Time commitment', commitment || 'Not given'],
-    ['Wants volunteer emails', optIn ? 'Yes' : 'No']
+    ['Wants volunteer emails', optIn ? 'Yes' : 'No'],
   ];
   const html = `<h2>New volunteer application</h2>
     <table cellpadding="6" style="border-collapse:collapse">

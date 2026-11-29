@@ -10,7 +10,11 @@ export function readBody(req) {
   const body = req.body;
   if (!body) return {};
   if (typeof body === 'string') {
-    try { return JSON.parse(body); } catch { return {}; }
+    try {
+      return JSON.parse(body);
+    } catch {
+      return {};
+    }
   }
   return typeof body === 'object' ? body : {};
 }

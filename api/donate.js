@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     partner_name: target.label,
     first_name: firstName,
     last_name: lastName,
-    updates_opt_in: body.updates ? 'yes' : 'no'
+    updates_opt_in: body.updates ? 'yes' : 'no',
   };
 
   try {
@@ -50,18 +50,16 @@ export default async function handler(req, res) {
             unit_amount: Math.round(amount * 100),
             product_data: {
               name: monthly ? 'Monthly donation' : 'Donation',
-              description: `Supporting ${target.label}`
+              description: `Supporting ${target.label}`,
             },
-            ...(monthly ? { recurring: { interval: 'month' } } : {})
-          }
-        }
+            ...(monthly ? { recurring: { interval: 'month' } } : {}),
+          },
+        },
       ],
       metadata,
-      ...(monthly
-        ? { subscription_data: { metadata } }
-        : { submit_type: 'donate', payment_intent_data: { metadata } }),
+      ...(monthly ? { subscription_data: { metadata } } : { submit_type: 'donate', payment_intent_data: { metadata } }),
       success_url: `${origin}/thank-you?type=donation&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/donate?canceled=1`
+      cancel_url: `${origin}/donate?canceled=1`,
     });
     return res.status(200).json({ url: session.url });
   } catch (err) {

@@ -47,13 +47,18 @@ export default async function handler(req, res) {
         subject: `Registration: ${event.title} (${count})`,
         html: `<h2>New registration</h2>
           <p><strong>Event:</strong> ${escapeHtml(event.title)}, ${escapeHtml(when)}</p>
-          <p><strong>Name:</strong> ${escapeHtml(name)}<br><strong>Email:</strong> ${escapeHtml(email)}<br><strong>Spots:</strong> ${count}</p>`
+          <p><strong>Name:</strong> ${escapeHtml(name)}<br><strong>Email:</strong> ${escapeHtml(email)}<br><strong>Spots:</strong> ${count}</p>`,
       });
     } catch (err) {
       return serverError(res, err, "We couldn't complete your registration. Please try again.");
     }
     try {
-      const ticket = ticketEmail({ event, name, summary: `${count} ${count === 1 ? 'spot' : 'spots'} reserved`, origin: siteUrl(req) });
+      const ticket = ticketEmail({
+        event,
+        name,
+        summary: `${count} ${count === 1 ? 'spot' : 'spots'} reserved`,
+        origin: siteUrl(req),
+      });
       await sendEmail({ to: email, ...ticket });
     } catch (err) {
       console.error('Confirmation email failed', err); // The team still has the registration.
@@ -66,7 +71,13 @@ export default async function handler(req, res) {
 
   try {
     const origin = siteUrl(req);
-    const metadata = { event_id: event.id, event_title: event.title, attendee_name: name, tickets: summary, ticket_count: String(count) };
+    const metadata = {
+      event_id: event.id,
+      event_title: event.title,
+      attendee_name: name,
+      tickets: summary,
+      ticket_count: String(count),
+    };
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       customer_email: email,
@@ -75,13 +86,17 @@ export default async function handler(req, res) {
         price_data: {
           currency: site.currency,
           unit_amount: tier.priceCents,
-          product_data: { name: `${event.title}: ${tier.name}`, description: when, ...(origin.startsWith('https://') && event.image ? { images: [`${origin}${event.image}`] } : {}) }
-        }
+          product_data: {
+            name: `${event.title}: ${tier.name}`,
+            description: when,
+            ...(origin.startsWith('https://') && event.image ? { images: [`${origin}${event.image}`] } : {}),
+          },
+        },
       })),
       metadata,
       payment_intent_data: { metadata },
       success_url: `${origin}/thank-you?type=tickets&event=${encodeURIComponent(event.id)}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/events?canceled=1`
+      cancel_url: `${origin}/events?canceled=1`,
     });
     return res.status(200).json({ url: session.url });
   } catch (err) {

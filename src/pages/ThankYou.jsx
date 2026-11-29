@@ -17,9 +17,16 @@ export default function ThankYou() {
       <section className="section thanks thanks--ticket" aria-labelledby="thanks-title">
         <div className="container">
           <div className="thanks__intro">
-            <span className="tflow__check"><CheckIcon width={28} height={28} /></span>
-            <h1 id="thanks-title" className="display-2">You're going</h1>
-            <p className="lede">Your ticket, receipt and calendar invite are on their way by email. We'll check you in by name at the door.</p>
+            <span className="tflow__check">
+              <CheckIcon width={28} height={28} />
+            </span>
+            <h1 id="thanks-title" className="display-2">
+              You're going
+            </h1>
+            <p className="lede">
+              Your ticket, receipt and calendar invite are on their way by email. We'll check you in by name at the
+              door.
+            </p>
           </div>
           <article className="tconfirm">
             <EventCover event={event} />
@@ -27,8 +34,12 @@ export default function ThankYou() {
               <EventSummary event={event} as="h2" />
               <AddToCalendar event={event} />
               <div className="thanks__actions">
-                <Link to="/events" className="btn btn--navy">Back to events</Link>
-                <Link to="/volunteer" className="text-link">Volunteer with us</Link>
+                <Link to="/events" className="btn btn--navy">
+                  Back to events
+                </Link>
+                <Link to="/volunteer" className="text-link">
+                  Volunteer with us
+                </Link>
               </div>
             </div>
           </article>
@@ -45,12 +56,20 @@ export default function ThankYou() {
   return (
     <section className="section thanks" aria-labelledby="thanks-title">
       <div className="container thanks__inner">
-        <span className="form-done__icon form-done__icon--lg"><CheckIcon width={30} height={30} /></span>
-        <h1 id="thanks-title" className="display-2">{title}</h1>
+        <span className="form-done__icon form-done__icon--lg">
+          <CheckIcon width={30} height={30} />
+        </span>
+        <h1 id="thanks-title" className="display-2">
+          {title}
+        </h1>
         <p className="lede">{text}</p>
         <div className="thanks__actions">
-          <Link to="/" className="btn btn--navy btn--lg">Back to our story</Link>
-          <Link to="/volunteer" className="text-link">Volunteer with us</Link>
+          <Link to="/" className="btn btn--navy btn--lg">
+            Back to our story
+          </Link>
+          <Link to="/volunteer" className="text-link">
+            Volunteer with us
+          </Link>
         </div>
       </div>
     </section>

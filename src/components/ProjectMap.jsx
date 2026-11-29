@@ -7,7 +7,7 @@ const TOP = 80;
 const SPAN = 136;
 const pinPosition = ({ lat, lon }) => ({
   left: `${((lon + 180) / 360) * 100}%`,
-  top: `${((TOP - lat) / SPAN) * 100}%`
+  top: `${((TOP - lat) / SPAN) * 100}%`,
 });
 
 export default function ProjectMap({ projects }) {
@@ -41,7 +41,9 @@ export default function ProjectMap({ projects }) {
           <h3 className="map__title">{current.title}</h3>
           <span className="map__place">{current.location.label}</span>
           {current.listed !== false && (
-            <Link to={`/projects#${current.id}`} className="text-link">View project</Link>
+            <Link to={`/projects#${current.id}`} className="text-link">
+              View project
+            </Link>
           )}
         </div>
       </div>

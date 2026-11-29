@@ -15,11 +15,19 @@ export default function Blog() {
     <>
       <section className="page-hero" aria-labelledby="blog-title">
         <div className="container page-hero__stack">
-          <h1 id="blog-title" className="display-1">Field notes</h1>
+          <h1 id="blog-title" className="display-1">
+            Field notes
+          </h1>
           <p className="lede lede--lg">Stories, updates and explainers from our work and our partners.</p>
           <div className="chips" role="group" aria-label="Filter stories">
             {postTags.map((t) => (
-              <button key={t} type="button" aria-pressed={tag === t} className={`chip${tag === t ? ' is-on' : ''}`} onClick={() => setTag(t)}>
+              <button
+                key={t}
+                type="button"
+                aria-pressed={tag === t}
+                className={`chip${tag === t ? ' is-on' : ''}`}
+                onClick={() => setTag(t)}
+              >
                 {t}
               </button>
             ))}
@@ -29,7 +37,9 @@ export default function Blog() {
       <section className="section section--flush-top">
         <div className="container">
           <div className="card-grid">
-            {list.map((p) => <PostCard key={p.slug} post={p} />)}
+            {list.map((p) => (
+              <PostCard key={p.slug} post={p} />
+            ))}
           </div>
         </div>
       </section>

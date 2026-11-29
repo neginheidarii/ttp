@@ -8,7 +8,7 @@ import { CheckIcon, LockIcon } from './Icons.jsx';
 
 const FREQUENCIES = [
   ['monthly', 'Monthly'],
-  ['once', 'One time']
+  ['once', 'One time'],
 ];
 
 // One form, two layouts: variant="modal" splits it into two steps,
@@ -32,7 +32,8 @@ export default function DonationForm({ variant = 'page', initialPartner = 'most'
   const summary = `${money(value || 0)}${frequency === 'monthly' ? ' monthly' : ''}`;
 
   function amountError() {
-    if (!value || value < site.donation.min) return `Choose an amount or enter one of at least ${money(site.donation.min)}.`;
+    if (!value || value < site.donation.min)
+      return `Choose an amount or enter one of at least ${money(site.donation.min)}.`;
     if (value > site.donation.max) return `For gifts over ${money(site.donation.max)}, email us at ${site.email}.`;
     return '';
   }
@@ -62,7 +63,14 @@ export default function DonationForm({ variant = 'page', initialPartner = 'most'
     setLoading(true);
     try {
       const data = await postJSON('/api/donate', {
-        amount: value, frequency, partner, firstName: first, lastName: last, email, updates, company
+        amount: value,
+        frequency,
+        partner,
+        firstName: first,
+        lastName: last,
+        email,
+        updates,
+        company,
       });
       if (data.url) {
         window.location.assign(data.url);
@@ -78,15 +86,23 @@ export default function DonationForm({ variant = 'page', initialPartner = 'most'
   if (step === 'demo') {
     return (
       <div className="form-done" role="status">
-        <span className="form-done__icon"><CheckIcon /></span>
+        <span className="form-done__icon">
+          <CheckIcon />
+        </span>
         <h3 className="form-done__title">Payments aren't connected yet</h3>
         <p>
-          This site is running in demo mode, so no payment was taken. Once Stripe is connected,
-          this step opens secure checkout for your gift of {summary}.
+          This site is running in demo mode, so no payment was taken. Once Stripe is connected, this step opens secure
+          checkout for your gift of {summary}.
         </p>
         <div className="form-done__actions">
-          {onDone && <button type="button" className="btn btn--navy" onClick={onDone}>Back to the site</button>}
-          <button type="button" className="text-button" onClick={() => setStep('choose')}>Start again</button>
+          {onDone && (
+            <button type="button" className="btn btn--navy" onClick={onDone}>
+              Back to the site
+            </button>
+          )}
+          <button type="button" className="text-button" onClick={() => setStep('choose')}>
+            Start again
+          </button>
         </div>
       </div>
     );
@@ -96,7 +112,11 @@ export default function DonationForm({ variant = 'page', initialPartner = 'most'
   const showDetails = !stepped || step === 'details';
 
   return (
-    <form className={`donation donation--${variant}`} onSubmit={stepped && step === 'choose' ? next : submit} noValidate>
+    <form
+      className={`donation donation--${variant}`}
+      onSubmit={stepped && step === 'choose' ? next : submit}
+      noValidate
+    >
       {showChoose && (
         <>
           <div className="segmented" role="radiogroup" aria-label="How often">
@@ -125,7 +145,11 @@ export default function DonationForm({ variant = 'page', initialPartner = 'most'
                     type="button"
                     aria-pressed={on}
                     className={`amount${on ? ' is-on' : ''}`}
-                    onClick={() => { setAmount(a); setOther(''); setError(''); }}
+                    onClick={() => {
+                      setAmount(a);
+                      setOther('');
+                      setError('');
+                    }}
                   >
                     {money(a)}
                   </button>
@@ -140,11 +164,16 @@ export default function DonationForm({ variant = 'page', initialPartner = 'most'
                 value={other}
                 placeholder="Other amount"
                 aria-label="Other amount"
-                onChange={(e) => { setOther(e.target.value.replace(/[^0-9]/g, '').slice(0, 6)); setError(''); }}
+                onChange={(e) => {
+                  setOther(e.target.value.replace(/[^0-9]/g, '').slice(0, 6));
+                  setError('');
+                }}
               />
             </label>
             {frequency === 'monthly' && (
-              <p className="hint">Monthly gifts give our partners steady support they can plan around. Change or cancel anytime.</p>
+              <p className="hint">
+                Monthly gifts give our partners steady support they can plan around. Change or cancel anytime.
+              </p>
             )}
           </fieldset>
 
@@ -152,7 +181,9 @@ export default function DonationForm({ variant = 'page', initialPartner = 'most'
             <span className="field-label">Where should it go?</span>
             <select value={partner} onChange={(e) => setPartner(e.target.value)}>
               {donationTargets.map((t) => (
-                <option key={t.id} value={t.id}>{t.label}</option>
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
               ))}
             </select>
           </label>
@@ -160,7 +191,14 @@ export default function DonationForm({ variant = 'page', initialPartner = 'most'
       )}
 
       {stepped && step === 'details' && (
-        <button type="button" className="text-button donation__back" onClick={() => { setStep('choose'); setError(''); }}>
+        <button
+          type="button"
+          className="text-button donation__back"
+          onClick={() => {
+            setStep('choose');
+            setError('');
+          }}
+        >
           Change amount ({summary})
         </button>
       )}
@@ -170,7 +208,15 @@ export default function DonationForm({ variant = 'page', initialPartner = 'most'
           <div className="field-row">
             <label className="field">
               <span className="field-label">First name</span>
-              <input type="text" autoComplete="given-name" value={first} onChange={(e) => { setFirst(e.target.value); setError(''); }} />
+              <input
+                type="text"
+                autoComplete="given-name"
+                value={first}
+                onChange={(e) => {
+                  setFirst(e.target.value);
+                  setError('');
+                }}
+              />
             </label>
             <label className="field">
               <span className="field-label">Last name</span>
@@ -179,17 +225,38 @@ export default function DonationForm({ variant = 'page', initialPartner = 'most'
           </div>
           <label className="field">
             <span className="field-label">Email for your receipt</span>
-            <input type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(''); }} />
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError('');
+              }}
+            />
           </label>
           <label className="check">
             <input type="checkbox" checked={updates} onChange={(e) => setUpdates(e.target.checked)} />
             <span>Send me updates on what my gift makes possible</span>
           </label>
-          <input className="hp" type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" value={company} onChange={(e) => setCompany(e.target.value)} />
+          <input
+            className="hp"
+            type="text"
+            name="company"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+          />
         </>
       )}
 
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <button type="submit" className="btn btn--coral btn--block" disabled={loading}>
         {stepped && step === 'choose'

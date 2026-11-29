@@ -14,8 +14,8 @@ export const posts = [
       { heading: 'Packing day' },
       '[Describe how volunteers and donors came together, and what went into each backpack.]',
       { heading: 'Handing them over' },
-      '[Share what the day of delivery looked like with our partner NGO, and what students and teachers told us.]'
-    ]
+      '[Share what the day of delivery looked like with our partner NGO, and what students and teachers told us.]',
+    ],
   },
   {
     slug: 'why-we-wrote-to-the-un-and-unicef',
@@ -24,12 +24,13 @@ export const posts = [
     date: '2026-07-22',
     image: '/media/mountain-class.jpg',
     imageAlt: 'Children gathered outdoors in the mountains, listening to a teacher',
-    excerpt: "Our community asked for learning poverty to stay on the global agenda. Here's what we asked for, and why.",
+    excerpt:
+      "Our community asked for learning poverty to stay on the global agenda. Here's what we asked for, and why.",
     body: [
       '[Sample post. Explain the campaign and why advocacy matters alongside direct support.]',
       { heading: 'What we asked for' },
-      '[Summarise the letter and the response so far.]'
-    ]
+      '[Summarise the letter and the response so far.]',
+    ],
   },
   {
     slug: 'learning-poverty-explained',
@@ -45,9 +46,9 @@ export const posts = [
       "The figure reflects both children who can't get to school and schools that don't have what they need to teach.",
       { heading: 'Why it matters' },
       'Reading is the foundation for everything else a child learns. With education, children can reach their full potential and contribute to the world around them.',
-      'Source: World Bank, UNESCO et al., State of Global Learning Poverty, 2022.'
-    ]
-  }
+      'Source: World Bank, UNESCO et al., State of Global Learning Poverty, 2022.',
+    ],
+  },
 ];
 
 export const findPost = (slug) => posts.find((p) => p.slug === slug);

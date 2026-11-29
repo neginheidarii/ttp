@@ -1,8 +1,8 @@
-import { Link } from "react-router-dom";
-import { useDocumentTitle } from "../lib/hooks.js";
+import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '../lib/hooks.js';
 
 export default function NotFound({ message = "We couldn't find that page." }) {
-  useDocumentTitle("Page not found");
+  useDocumentTitle('Page not found');
   return (
     <section className="section thanks" aria-labelledby="nf-title">
       <div className="container thanks__inner">

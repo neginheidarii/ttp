@@ -5,11 +5,12 @@ events with ticket sales, projects with a map, donations (one-time and monthly),
 a blog and newsletter sign-up.
 
 Built with Vite, React 18 and React Router. The forms and payments run on small serverless functions
-in `/api`, ready for Vercel.
+in `/api`, ready for Vercel. Linted with ESLint, formatted with Prettier, tested with Vitest and
+Testing Library, and checked on every push by GitHub Actions.
 
 ## Run it locally
 
-You need Node.js 18 or newer.
+You need Node.js 20.19 or newer (`.nvmrc` pins 22; run `nvm use`).
 
 ```bash
 npm install
@@ -20,17 +21,47 @@ npm run dev
 Open http://localhost:5173. The functions in `/api` run inside the dev server, so everything works
 locally without extra tools.
 
+## Scripts
+
+| Command                 | What it does                                                      |
+| ----------------------- | ----------------------------------------------------------------- |
+| `npm run dev`           | Dev server with the `/api` functions                              |
+| `npm run build`         | Production build into `dist`, plus `sitemap.xml` and `robots.txt` |
+| `npm run preview`       | Serve the production build locally                                |
+| `npm run lint`          | ESLint, including React hooks and accessibility rules             |
+| `npm run format`        | Format everything with Prettier                                   |
+| `npm test`              | Run the test suite once                                           |
+| `npm run test:watch`    | Re-run tests as you edit                                          |
+| `npm run test:coverage` | Tests with a coverage report in `coverage/`                       |
+| `npm run check`         | Everything CI runs: lint, format check, tests, build              |
+
+Run `npm run check` before pushing. The same steps run in `.github/workflows/ci.yml` on every push
+to `main` and every pull request.
+
+## Tests
+
+Tests live in `tests/`, mirroring the source folders:
+
+| Folder             | Covers                                                                                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/lib`        | Calendar links and .ics invites (including time zones), money and date formatting, validation                                                                  |
+| `tests/content`    | Content edits: unique ids, valid ticket prices, every `/media` file referenced actually exists                                                                 |
+| `tests/api`        | Every endpoint with Stripe, Resend and Mailchimp faked: validation, demo mode, prices taken from the server, webhook signatures and duplicate-email protection |
+| `tests/components` | Every route renders; the ticket flow; the volunteer role picker and form                                                                                       |
+
+No test talks to a real service or needs keys.
+
 ## Demo mode
 
 With no keys in `.env.local`, the whole site still works end to end, but nothing is charged, saved
 or sent. Each form finishes with a clear "not connected yet" message instead. Add keys one service
 at a time; each feature switches to live as soon as its keys are present.
 
-| Feature | Service | Keys |
-| --- | --- | --- |
-| Donations, ticket sales | Stripe | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (ticket emails) |
-| Newsletter sign-up | Mailchimp | `MAILCHIMP_API_KEY`, `MAILCHIMP_SERVER_PREFIX`, `MAILCHIMP_AUDIENCE_ID` |
-| Volunteer applications, free event registration | Resend | `RESEND_API_KEY`, `FROM_EMAIL`, `TEAM_INBOX` |
+| Feature                                         | Service   | Keys                                                                    |
+| ----------------------------------------------- | --------- | ----------------------------------------------------------------------- |
+| Donations, ticket sales                         | Stripe    | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (ticket emails)            |
+| Newsletter sign-up                              | Mailchimp | `MAILCHIMP_API_KEY`, `MAILCHIMP_SERVER_PREFIX`, `MAILCHIMP_AUDIENCE_ID` |
+| Volunteer applications, free event registration | Resend    | `RESEND_API_KEY`, `FROM_EMAIL`, `TEAM_INBOX`                            |
 
 Keep keys in `.env.local` (never committed) or in your host's environment settings. Don't paste them
 into chat tools, tickets or documents.
@@ -73,8 +104,11 @@ Free-event registrants also get a confirmation email.
 1. Push this folder to a GitHub repository.
 2. Import it in Vercel. It detects Vite automatically (build: `npm run build`, output: `dist`).
 3. Add the environment variables from `.env.example` under Project Settings > Environment Variables.
-   Set `SITE_URL` to your live address (for example `https://theteachproject.org`), or leave it blank to use the current domain.
-4. Deploy. `vercel.json` makes page links like `/events` work on refresh.
+   Set `SITE_URL` to your live address (for example `https://theteachproject.com`), or leave it blank to use the current domain.
+4. Deploy. `vercel.json` makes page links like `/events` work on refresh, and sets security headers
+   (a Content Security Policy, HSTS, no framing) and long-lived caching for built assets.
+5. If you add a third-party script or embed (analytics, a video player), allow its domain in the
+   `Content-Security-Policy` header in `vercel.json`, or the browser will block it.
 
 To host somewhere else, the React site is a standard static build (`dist`), and each file in `/api`
 is a plain `(req, res)` handler that can be moved to Netlify Functions or a small Node server.
@@ -83,32 +117,40 @@ is a plain `(req, res)` handler that can be moved to Netlify Functions or a smal
 
 Everything the site says lives in `src/content`, so most updates don't touch any components.
 
-| File | What it controls |
-| --- | --- |
-| `site.js` | Contact email, charity number, currency, social links, donation amounts |
-| `partners.js` | Partner NGOs, the featured partner, and the donation form's "Where should it go?" list |
-| `events.js` | Events, dates, venues and ticket prices (in cents). Past events drop off automatically |
-| `history.js` | The Events page timeline and past-event stories |
-| `projects.js` | Projects and their map pins (latitude and longitude) |
-| `posts.js` | Blog posts |
+| File          | What it controls                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| `site.js`     | Site address, contact email, charity number, currency, time zone, social links, donation amounts |
+| `partners.js` | Partner NGOs, the featured partner, and the donation form's "Where should it go?" list           |
+| `events.js`   | Events, dates, venues and ticket prices (in cents). Past events drop off automatically           |
+| `history.js`  | The Events page timeline and past-event stories                                                  |
+| `projects.js` | Projects and their map pins (latitude and longitude)                                             |
+| `posts.js`    | Blog posts                                                                                       |
 
 Images and video live in `public/media`. Reference them as `/media/file-name.jpg`.
 
 ## Project structure
 
 ```
-api/                 Serverless functions (donate, tickets, subscribe, volunteer)
+.github/workflows/   CI: lint, format check, tests, build
+api/                 Serverless functions: donate, tickets, subscribe, volunteer, stripe-webhook
+api/_lib/            Shared server code: Stripe, Resend, Mailchimp, HTTP helpers, email templates
 public/media/        Photos, video loops, logos, the world map
-src/components/      Nav, footer, popups, forms, map, video and other building blocks
+scripts/             Vite plugins: local /api server, sitemap and robots.txt
+src/components/      Nav, footer, dialogs, forms, map, error boundary and other building blocks
 src/content/         Editable site content
-src/lib/             Helpers: API calls, formatting, validation, hooks
-src/pages/           One file per page
+src/lib/             Shared helpers: API calls, calendar, formatting, validation, hooks
+src/pages/           One file per page (loaded on demand, except Home)
 src/styles/          Brand tokens, base styles, components, pages
+tests/               Vitest suites, mirroring the folders above
 ```
 
 ## Before launch
 
-- Replace every value in [square brackets] and everything marked TODO or EXAMPLE in `src/content`.
+- Replace every value in [square brackets] in `src/content`. Run
+  `grep -rn "\[" src/content` to find them: venue and city for each event in `events.js`,
+  regions, years and contacts in `projects.js`, and partner details in `partners.js`.
+- Replace the EXAMPLE events and SAMPLE blog posts.
+- Check `url` in `site.js` matches the live domain (it drives the sitemap and social previews).
 - Set real event dates, venues and prices, and real map coordinates for each project.
 - Set the contact email, charity number and social links in `site.js`.
 - Check `currency` and `locale` in `site.js` (for example `cad` and `en-CA` for Canadian dollars).
@@ -122,5 +164,3 @@ src/styles/          Brand tokens, base styles, components, pages
 
 - A headless CMS (for example Sanity or Contentful) if non-developers will edit events and posts often.
 - Analytics, and a cookie notice if your analytics tool needs one.
-# ttp
-# ttp

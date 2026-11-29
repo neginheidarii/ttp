@@ -1,6 +1,6 @@
-import { Link } from "react-router-dom";
-import { site } from "../content/site.js";
-import { InstagramIcon, LinkedInIcon } from "./Icons.jsx";
+import { Link } from 'react-router-dom';
+import { site } from '../content/site.js';
+import { InstagramIcon, LinkedInIcon } from './Icons.jsx';
 
 export default function Footer() {
   return (
@@ -24,33 +24,17 @@ export default function Footer() {
             <h2>Get involved</h2>
             <Link to="/donate">Donate</Link>
             <Link to="/volunteer">Volunteer</Link>
-            <a
-              href={`mailto:${site.email}?subject=Partnering%20with%20The%20TEACH%20Project`}
-            >
-              Partner with us
-            </a>
-            <a href={`mailto:${site.email}?subject=Sponsoring%20an%20event`}>
-              Sponsor an event
-            </a>
+            <a href={`mailto:${site.email}?subject=Partnering%20with%20The%20TEACH%20Project`}>Partner with us</a>
+            <a href={`mailto:${site.email}?subject=Sponsoring%20an%20event`}>Sponsor an event</a>
           </div>
           <div className="footer__col">
             <h2>Contact us</h2>
             <a href={`mailto:${site.email}`}>{site.email}</a>
             <div className="footer__social">
-              <a
-                href={site.social.instagram}
-                aria-label="Instagram"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={site.social.instagram} aria-label="Instagram" target="_blank" rel="noreferrer">
                 <InstagramIcon />
               </a>
-              <a
-                href={site.social.linkedin}
-                aria-label="LinkedIn"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={site.social.linkedin} aria-label="LinkedIn" target="_blank" rel="noreferrer">
                 <LinkedInIcon />
               </a>
             </div>
@@ -60,9 +44,7 @@ export default function Footer() {
           <span>
             © {new Date().getFullYear()} {site.name}.
           </span>
-          <span>
-            The TEACH Project Foundation. Corporation No. 1648069-1.
-          </span>
+          <span>The TEACH Project Foundation. Corporation No. 1648069-1.</span>
         </div>
       </div>
     </footer>

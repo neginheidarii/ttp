@@ -28,11 +28,15 @@ export default function Newsletter({ title = 'Stories from the classroom.' }) {
   return (
     <section className="newsletter" aria-labelledby="newsletter-title">
       <div className="container newsletter__inner">
-        <h2 id="newsletter-title" className="newsletter__title">{title}</h2>
+        <h2 id="newsletter-title" className="newsletter__title">
+          {title}
+        </h2>
         <div>
           {status === 'done' || status === 'demo' ? (
             <div role="status" className="newsletter__done">
-              <p className="newsletter__done-title">{status === 'done' ? "You're subscribed." : "Sign-ups aren't connected yet."}</p>
+              <p className="newsletter__done-title">
+                {status === 'done' ? "You're subscribed." : "Sign-ups aren't connected yet."}
+              </p>
               <p>
                 {status === 'done'
                   ? `The next story will land in ${email.trim()}.`
@@ -41,7 +45,9 @@ export default function Newsletter({ title = 'Stories from the classroom.' }) {
             </div>
           ) : (
             <form onSubmit={submit} noValidate>
-              <label htmlFor="newsletter-email" className="field-label">Email address</label>
+              <label htmlFor="newsletter-email" className="field-label">
+                Email address
+              </label>
               <div className="newsletter__row">
                 <input
                   id="newsletter-email"
@@ -49,14 +55,30 @@ export default function Newsletter({ title = 'Stories from the classroom.' }) {
                   autoComplete="email"
                   placeholder="name@example.com"
                   value={email}
-                  onChange={(e) => { setEmail(e.target.value); setError(''); }}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError('');
+                  }}
                 />
                 <button type="submit" className="btn btn--navy" disabled={status === 'loading'}>
                   {status === 'loading' ? 'Subscribing…' : 'Subscribe'}
                 </button>
               </div>
-              <input className="hp" type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" value={company} onChange={(e) => setCompany(e.target.value)} />
-              {error && <p className="newsletter__error" role="alert">{error}</p>}
+              <input
+                className="hp"
+                type="text"
+                name="company"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+              />
+              {error && (
+                <p className="newsletter__error" role="alert">
+                  {error}
+                </p>
+              )}
               <p className="newsletter__note">Unsubscribe anytime.</p>
             </form>
           )}

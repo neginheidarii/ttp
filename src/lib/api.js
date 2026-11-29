@@ -5,7 +5,7 @@ export async function postJSON(path, body) {
     res = await fetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
     });
   } catch {
     throw new Error("We couldn't reach the server. Check your connection and try again.");

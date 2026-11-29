@@ -1,0 +1,7 @@
+dist
+coverage
+node_modules
+package-lock.json
+public
+# Stylesheets keep one rule per line on purpose.
+*.css

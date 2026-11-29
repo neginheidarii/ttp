@@ -8,10 +8,11 @@ export const partners = [
     founded: '[Year]',
     schools: '[00]',
     children: '[0,000]',
-    summary: "[Two or three sentences on the NGO's mission, the communities it serves, and what support makes possible.]",
+    summary:
+      "[Two or three sentences on the NGO's mission, the communities it serves, and what support makes possible.]",
     image: '/media/palms.jpg',
     imageAlt: 'A group of boys gathered by a stone wall under palm trees',
-    featured: true
+    featured: true,
   },
   {
     id: 'partner-two',
@@ -23,13 +24,13 @@ export const partners = [
     summary: '[Short description of this partner.]',
     image: '/media/mountain-class.jpg',
     imageAlt: 'Children gathered outdoors in the mountains, listening to a teacher',
-    featured: false
-  }
+    featured: false,
+  },
 ];
 
 export const donationTargets = [
   { id: 'most', label: "Where it's needed most" },
-  ...partners.map((p) => ({ id: p.id, label: p.name }))
+  ...partners.map((p) => ({ id: p.id, label: p.name })),
 ];
 
 export const findTarget = (id) => donationTargets.find((t) => t.id === id) || donationTargets[0];

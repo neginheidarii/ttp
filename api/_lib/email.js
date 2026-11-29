@@ -4,12 +4,14 @@ export function emailReady() {
 }
 
 // attachments: [{ filename, content (string), contentType }]
-export async function sendEmail({ to, subject, html, replyTo, attachments }) {
+// idempotencyKey: Resend skips repeats of the same key for 24 hours (guards against webhook retries).
+export async function sendEmail({ to, subject, html, replyTo, attachments, idempotencyKey }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
     },
     body: JSON.stringify({
       from: process.env.FROM_EMAIL,
@@ -22,11 +24,11 @@ export async function sendEmail({ to, subject, html, replyTo, attachments }) {
             attachments: attachments.map((a) => ({
               filename: a.filename,
               content: Buffer.from(a.content).toString('base64'),
-              ...(a.contentType ? { content_type: a.contentType } : {})
-            }))
+              ...(a.contentType ? { content_type: a.contentType } : {}),
+            })),
           }
-        : {})
-    })
+        : {}),
+    }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }

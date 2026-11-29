@@ -16,8 +16,7 @@ export default function Modal({ open, onClose, labelledBy, className = '', child
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const focusables = () =>
-      panelRef.current ? Array.from(panelRef.current.querySelectorAll(FOCUSABLE)) : [];
+    const focusables = () => (panelRef.current ? Array.from(panelRef.current.querySelectorAll(FOCUSABLE)) : []);
 
     const frame = requestAnimationFrame(() => {
       const items = focusables();
@@ -57,8 +56,21 @@ export default function Modal({ open, onClose, labelledBy, className = '', child
   if (!open) return null;
 
   return createPortal(
-    <div className="modal" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={`modal__panel ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby={labelledBy} ref={panelRef} tabIndex={-1}>
+    <div
+      className="modal"
+      role="presentation"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className={`modal__panel ${className}`.trim()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={labelledBy}
+        ref={panelRef}
+        tabIndex={-1}
+      >
         <button type="button" className="modal__close" data-close aria-label="Close" onClick={onClose}>
           <CloseIcon />
         </button>
